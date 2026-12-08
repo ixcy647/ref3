@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWOT-рефлексия — Магистрант</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    textarea, input {
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+    .role-card input:checked + div {
+      border-color: #0284c7;
+      background-color: #f0f9ff;
+      color: #0369a1;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-4 sm:px-6">
+
+  <!-- Жоғарғы панель -->
+  <div class="max-w-5xl mx-auto mb-5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs text-slate-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span id="autosave-note">Автосақтау қосулы</span>
+    </div>
+
+    <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+      <button id="btn-kk" onclick="setLang('kk')" class="px-3 py-1 rounded-lg text-xs font-bold transition bg-slate-900 text-white">
+        🇰🇿 ҚАЗ
+      </button>
+      <button id="btn-ru" onclick="setLang('ru')" class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100">
+        🇷🇺 РУС
+      </button>
+    </div>
+  </div>
+
+  <!-- Хабарлама -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+  <main class="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-9">
+    <header class="border-b border-slate-200 pb-6 mb-6">
+      <span id="s-badge" class="inline-block px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold uppercase tracking-wide mb-2">
+        Магистранттың рефлексия парағы
+      </span>
+      <h1 id="main-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+        «Егер мен куратор немесе эдвайзер болсам...»
+      </h1>
+      <p id="intro-text" class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+        Елестетіп көріңіз: сіз шын өмірде студенттік топтың <strong>кураторы</strong> немесе <strong>эдвайзері</strong> қызметіндесіз. Қазіргі біліміңіз бен тәжірибеңізге сүйене отырып, өзіңізге шынайы <strong>SWOT-талдау</strong> жасаңыз.
+      </p>
+    </header>
+
+    <!-- Аты-жөні -->
+    <section class="mb-6">
+      <label id="lbl-name" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Аты-жөні</label>
+      <input type="text" id="field-name" oninput="saveData()" placeholder="Мысалы: Ахметова Айгерім" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+    </section>
+
+    <!-- Рөл таңдау -->
+    <section class="mb-7">
+      <label id="lbl-role" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Таңдалған рөл</label>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label class="role-card cursor-pointer">
+          <input type="radio" name="role" value="curator" onchange="saveData()" class="sr-only" checked />
+          <div class="p-3.5 rounded-xl border border-slate-200 transition flex items-center gap-3">
+            <span class="text-xl">🧭</span>
+            <div>
+              <div id="role-curator-title" class="font-semibold text-sm">Куратор</div>
+              <div id="role-curator-desc" class="text-xs text-slate-500">Топ ахуалы мен тәрбие</div>
+            </div>
+          </div>
+        </label>
+        <label class="role-card cursor-pointer">
+          <input type="radio" name="role" value="advisor" onchange="saveData()" class="sr-only" />
+          <div class="p-3.5 rounded-xl border border-slate-200 transition flex items-center gap-3">
+            <span class="text-xl">🎓</span>
+            <div>
+              <div id="role-advisor-title" class="font-semibold text-sm">Эдвайзер</div>
+              <div id="role-advisor-desc" class="text-xs text-slate-500">Жеке оқу траекториясы</div>
+            </div>
+          </div>
+        </label>
+        <label class="role-card cursor-pointer">
+          <input type="radio" name="role" value="both" onchange="saveData()" class="sr-only" />
+          <div class="p-3.5 rounded-xl border border-slate-200 transition flex items-center gap-3">
+            <span class="text-xl">⚖️</span>
+            <div>
+              <div id="role-both-title" class="font-semibold text-sm">Екеуін қатар</div>
+              <div id="role-both-desc" class="text-xs text-slate-500">Кешенді қолдау</div>
+            </div>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- SWOT 2x2 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-7">
+      <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-5">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold flex items-center justify-center text-lg">S</span>
+          <div>
+            <h2 id="s-title" class="font-bold text-slate-900 text-base">Күшті жақтарым (Strengths)</h2>
+            <p id="s-sub" class="text-xs text-slate-500">Ішкі артықшылықтар мен дағдылар</p>
+          </div>
+        </div>
+        <p id="s-hint" class="text-xs text-slate-600 mb-3">Қандай білімім, цифрлық дағдыларым немесе ұйымдастыру тәжірибем куратор/эдвайзер болуға көмектеседі?</p>
+        <textarea id="field-s" oninput="saveData()" rows="4" class="w-full rounded-xl border border-sky-200 bg-white p-3 text-sm"></textarea>
+      </div>
+
+      <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-bold flex items-center justify-center text-lg">W</span>
+          <div>
+            <h2 id="w-title" class="font-bold text-slate-900 text-base">Әлсіз жақтарым (Weaknesses)</h2>
+            <p id="w-sub" class="text-xs text-slate-500">Дамытуды қажет ететін тұстар</p>
+          </div>
+        </div>
+        <p id="w-hint" class="text-xs text-slate-600 mb-3">Қандай нормативтік білімнің аздығы, уақыт тапшылығы немесе мінез ерекшелігі қиындық тудыруы мүмкін?</p>
+        <textarea id="field-w" oninput="saveData()" rows="4" class="w-full rounded-xl border border-amber-200 bg-white p-3 text-sm"></textarea>
+      </div>
+
+      <div class="rounded-2xl border border-teal-200 bg-teal-50/40 p-5">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-9 h-9 rounded-xl bg-teal-600 text-white font-bold flex items-center justify-center text-lg">O</span>
+          <div>
+            <h2 id="o-title" class="font-bold text-slate-900 text-base">Мүмкіндіктер (Opportunities)</h2>
+            <p id="o-sub" class="text-xs text-slate-500">Кәсіби өсу перспективалары</p>
+          </div>
+        </div>
+        <p id="o-hint" class="text-xs text-slate-600 mb-3">Бұл рөл көшбасшылық, байланыс, зерттеу және мансап үшін қандай жаңа мүмкіндіктер ашады?</p>
+        <textarea id="field-o" oninput="saveData()" rows="4" class="w-full rounded-xl border border-teal-200 bg-white p-3 text-sm"></textarea>
+      </div>
+
+      <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-5">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-9 h-9 rounded-xl bg-rose-500 text-white font-bold flex items-center justify-center text-lg">T</span>
+          <div>
+            <h2 id="t-title" class="font-bold text-slate-900 text-base">Қауіптер / Тәуекелдер (Threats)</h2>
+            <p id="t-sub" class="text-xs text-slate-500">Ықтимал кедергілер мен тәуекелдер</p>
+          </div>
+        </div>
+        <p id="t-hint" class="text-xs text-slate-600 mb-3">Оқу/диссертация жүктемесімен қақтығыс, күрделі жағдайлар немесе ережелер өзгерісі қандай қауіп төндіреді?</p>
+        <textarea id="field-t" oninput="saveData()" rows="4" class="w-full rounded-xl border border-rose-200 bg-white p-3 text-sm"></textarea>
+      </div>
+    </section>
+
+    <!-- Қорытынды сұрақтар -->
+    <section class="border-t border-slate-200 pt-6 space-y-4">
+      <h3 id="refl-heading" class="text-lg font-bold text-slate-900">Қорытынды рефлексия сұрақтары</h3>
+      <div>
+        <label id="q1-label" class="block text-sm font-semibold text-slate-800 mb-1">1. Алғашқы кездесуде қандай 1–2 қағида орнатар едіңіз?</label>
+        <textarea id="field-q1" oninput="saveData()" rows="2" class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+      <div>
+        <label id="q2-label" class="block text-sm font-semibold text-slate-800 mb-1">2. Осы айда әлсіз тұсты азайту үшін қандай нақты қадам жасайсыз?</label>
+        <textarea id="field-q2" oninput="saveData()" rows="2" class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+      <div>
+        <label id="q3-label" class="block text-sm font-semibold text-slate-800 mb-1">3. Өзіңіз туралы қандай жаңа ой түйдіңіз? (Бір сөйлеммен)</label>
+        <textarea id="field-q3" oninput="saveData()" rows="2" class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+    </section>
+
+    <!-- Тақтаға жіберу -->
+    <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <p id="submit-hint" class="text-xs text-slate-500">Жауабыңыз Google Таблицаға сақталып, ортақ тақтада бірден көрінеді.</p>
+      <button onclick="submitToBoard()" id="btn-submit-board" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-bold text-sm shadow-md transition">
+        🚀 Тақтаға жіберу
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPoTemc6yR06jEW2FAaAjxo_SQj619kgmo-RRZ_nWPCsIPMUz-w4lf9GkHwlJVLW7Z/exec";
+    let currentLang = 'kk';
+
+    const i18n = {
+      kk: {
+        autosave: "Автосақтау қосулы",
+        sBadge: "Магистранттың рефлексия парағы",
+        mainTitle: "«Егер мен куратор немесе эдвайзер болсам...»",
+        intro: "Елестетіп көріңіз: сіз шын өмірде студенттік топтың <strong>кураторы</strong> немесе <strong>эдвайзері</strong> қызметіндесіз. Қазіргі біліміңіз бен тәжірибеңізге сүйене отырып, өзіңізге шынайы <strong>SWOT-талдау</strong> жасаңыз.",
+        lblName: "Аты-жөні",
+        phName: "Мысалы: Ахметова Айгерім",
+        lblRole: "Таңдалған рөл",
+        roleCuratorTitle: "Куратор",
+        roleCuratorDesc: "Топ ахуалы мен тәрбие",
+        roleAdvisorTitle: "Эдвайзер",
+        roleAdvisorDesc: "Жеке оқу траекториясы",
+        roleBothTitle: "Екеуін қатар",
+        roleBothDesc: "Кешенді қолдау",
+        sTitle: "Күшті жақтарым (Strengths)",
+        sSub: "Ішкі артықшылықтар мен дағдылар",
+        sHint: "Қандай білімім, цифрлық дағдыларым немесе ұйымдастыру тәжірибем куратор/эдвайзер болуға көмектеседі?",
+        wTitle: "Әлсіз жақтарым (Weaknesses)",
+        wSub: "Дамытуды қажет ететін тұстар",
+        wHint: "Қандай нормативтік білімнің аздығы, уақыт тапшылығы немесе мінез ерекшелігі қиындық тудыруы мүмкін?",
+        oTitle: "Мүмкіндіктер (Opportunities)",
+        oSub: "Кәсіби өсу перспективалары",
+        oHint: "Бұл рөл көшбасшылық, байланыс, зерттеу және мансап үшін қандай жаңа мүмкіндіктер ашады?",
+        tTitle: "Қауіптер / Тәуекелдер (Threats)",
+        tSub: "Ықтимал кедергілер мен тәуекелдер",
+        tHint: "Оқу/диссертация жүктемесімен қақтығыс, күрделі жағдайлар немесе ережелер өзгерісі қандай қауіп төндіреді?",
+        reflHeading: "Қорытынды рефлексия сұрақтары",
+        q1: "1. Алғашқы кездесуде қандай 1–2 қағида орнатар едіңіз?",
+        q2: "2. Осы айда әлсіз тұсты азайту үшін қандай нақты қадам жасайсыз?",
+        q3: "3. Өзіңіз туралы қандай жаңа ой түйдіңіз? (Бір сөйлеммен)",
+        submitHint: "Жауабыңыз Google Таблицаға сақталып, ортақ тақтада бірден көрінеді.",
+        btnSubmitBoard: "🚀 Тақтаға жіберу",
+        btnSending: "⏳ Жіберілуде...",
+        toastSent: "✅ Жауап тақтаға жіберілді!",
+        toastError: "⚠️ Жіберу кезінде қате шықты"
+      },
+      ru: {
+        autosave: "Автосохранение включено",
+        sBadge: "Лист рефлексии магистранта",
+        mainTitle: "«Если бы я был куратором или эдвайзером...»",
+        intro: "Представьте себя в реальной роли <strong>куратора</strong> или <strong>эдвайзера</strong>. Опираясь на текущие знания и опыт, проведите честный <strong>SWOT-анализ</strong>.",
+        lblName: "ФИО",
+        phName: "Например: Ахметова Айгерим",
+        lblRole: "Выбранная роль",
+        roleCuratorTitle: "Куратор",
+        roleCuratorDesc: "Климат группы и воспитание",
+        roleAdvisorTitle: "Эдвайзер",
+        roleAdvisorDesc: "Траектория обучения",
+        roleBothTitle: "Оба варианта",
+        roleBothDesc: "Комплексная поддержка",
+        sTitle: "Сильные стороны (Strengths)",
+        sSub: "Внутренние преимущества и навыки",
+        sHint: "Какие знания, цифровые навыки или опыт организации помогут быть хорошим куратором/эдвайзером?",
+        wTitle: "Слабые стороны (Weaknesses)",
+        wSub: "Зоны роста и дефициты",
+        wHint: "Какие пробелы в регламентах, нехватка времени или особенности характера могут мешать?",
+        oTitle: "Возможности (Opportunities)",
+        oSub: "Перспективы роста",
+        oHint: "Какие возможности для лидерства, связей, исследований и карьеры открывает эта роль?",
+        tTitle: "Угрозы / Риски (Threats)",
+        tSub: "Возможные препятствия и риски",
+        tHint: "Какие риски несут нагрузка диссертации, сложные кейсы студентов или смена правил?",
+        reflHeading: "Итоговые вопросы рефлексии",
+        q1: "1. Какие 1–2 главных принципа вы бы ввели на первой встрече?",
+        q2: "2. Какое конкретное действие сделаете в этом месяце для усиления слабых сторон?",
+        q3: "3. Какое новое осознание о себе вы получили? (Одним предложением)",
+        submitHint: "Ответ сохраняется в Google Таблицу и сразу появляется на доске.",
+        btnSubmitBoard: "🚀 Отправить на доску",
+        btnSending: "⏳ Отправка...",
+        toastSent: "✅ Ответ отправлен на доску!",
+        toastError: "⚠️ Ошибка при отправке"
+      }
+    };
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.getElementById('btn-kk').className = lang === 'kk'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold transition bg-slate-900 text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+      document.getElementById('btn-ru').className = lang === 'ru'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold transition bg-slate-900 text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+
+      const map = {
+        'autosave-note': 'autosave',
+        's-badge': 'sBadge',
+        'main-title': 'mainTitle',
+        'lbl-name': 'lblName',
+        'lbl-role': 'lblRole',
+        'role-curator-title': 'roleCuratorTitle',
+        'role-curator-desc': 'roleCuratorDesc',
+        'role-advisor-title': 'roleAdvisorTitle',
+        'role-advisor-desc': 'roleAdvisorDesc',
+        'role-both-title': 'roleBothTitle',
+        'role-both-desc': 'roleBothDesc',
+        's-title': 'sTitle',
+        's-sub': 'sSub',
+        's-hint': 'sHint',
+        'w-title': 'wTitle',
+        'w-sub': 'wSub',
+        'w-hint': 'wHint',
+        'o-title': 'oTitle',
+        'o-sub': 'oSub',
+        'o-hint': 'oHint',
+        't-title': 'tTitle',
+        't-sub': 'tSub',
+        't-hint': 'tHint',
+        'refl-heading': 'reflHeading',
+        'q1-label': 'q1',
+        'q2-label': 'q2',
+        'q3-label': 'q3',
+        'submit-hint': 'submitHint',
+        'btn-submit-board': 'btnSubmitBoard'
+      };
+
+      Object.entries(map).forEach(([id, key]) => {
+        document.getElementById(id).textContent = t[key];
+      });
+      document.getElementById('intro-text').innerHTML = t.intro;
+      document.getElementById('field-name').placeholder = t.phName;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2500);
+    }
+
+    function getSnapshot() {
+      return {
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: document.getElementById('field-name').value.trim(),
+        group: '',
+        date: '',
+        role: document.querySelector('input[name="role"]:checked')?.value || 'curator',
+        s: document.getElementById('field-s').value.trim(),
+        w: document.getElementById('field-w').value.trim(),
+        o: document.getElementById('field-o').value.trim(),
+        t: document.getElementById('field-t').value.trim(),
+        q1: document.getElementById('field-q1').value.trim(),
+        q2: document.getElementById('field-q2').value.trim(),
+        q3: document.getElementById('field-q3').value.trim()
+      };
+    }
+
+    function saveData() {
+      localStorage.setItem('swot_student_draft_clean', JSON.stringify(getSnapshot()));
+    }
+
+    function loadDraft() {
+      const raw = localStorage.getItem('swot_student_draft_clean');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      document.getElementById('field-name').value = d.name || '';
+      if (d.role) {
+        const r = document.querySelector(`input[name="role"][value="${d.role}"]`);
+        if (r) r.checked = true;
+      }
+      ['s', 'w', 'o', 't', 'q1', 'q2', 'q3'].forEach(k => {
+        document.getElementById('field-' + k).value = d[k] || '';
+      });
+    }
+
+    async function submitToBoard() {
+      const btn = document.getElementById('btn-submit-board');
+      const snap = getSnapshot();
+      if (!snap.name) {
+        snap.name = currentLang === 'kk' ? 'Аноним магистрант' : 'Анонимный магистрант';
+      }
+
+      btn.disabled = true;
+      btn.textContent = i18n[currentLang].btnSending;
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(snap)
+        });
+        showToast(i18n[currentLang].toastSent);
+      } catch (e) {
+        showToast(i18n[currentLang].toastError);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = i18n[currentLang].btnSubmitBoard;
+      }
+    }
+
+    loadDraft();
+  </script>
+</body>
+</html>
